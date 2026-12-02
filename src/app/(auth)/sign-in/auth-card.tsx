@@ -124,7 +124,7 @@ function Join() {
       />
       <Notice state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>
-        {pending ? t("Creating…") : t("Create account")}
+        {pending ? t("Joining…") : t("Join the tribe")}
       </button>
       <p className="text-sm text-[#5a6f86]">{t("Next we ask for your country and website, so we can verify your company.")}</p>
     </form>
@@ -217,7 +217,7 @@ export function AuthCard({ defaultMode = "join", error }: { defaultMode?: AuthMo
     <div className="rounded-[1.75rem] bg-white p-5 shadow-[0_24px_60px_-28px_rgba(90,60,20,0.5)] ring-1 ring-[#eadfce] sm:p-7">
       {mode === "join" || mode === "signin" ? (
         <div role="tablist" aria-label={t("Create an account or sign in")} className="mb-5 flex gap-1 rounded-2xl bg-[#f7f0e4] p-1">
-          {tab("join", t("Create account"))}
+          {tab("join", t("Join the tribe"))}
           {tab("signin", t("Sign in"))}
         </div>
       ) : null}

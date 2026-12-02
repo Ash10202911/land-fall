@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { msg } from "@/lib/i18n";
 
 export const signInSchema = z.object({
   email: z
@@ -85,3 +86,29 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Email and password
+// ---------------------------------------------------------------------------
+
+/** 8 to 72 characters (72 is the most the password hashing reads). Strength beyond length is left to the person. */
+export const passwordSchema = z
+  .string()
+  .min(8, msg("Use at least 8 characters"))
+  .max(72, msg("Use 72 characters or fewer"));
+
+/** First step of joining: who the company is, and how they will sign in. Country, website and type follow. */
+export const signUpSchema = z.object({
+  companyName: onboardingSchema.shape.companyName,
+  email: signInSchema.shape.email,
+  password: passwordSchema,
+});
+
+export const passwordSignInSchema = z.object({
+  email: signInSchema.shape.email,
+  password: z.string().min(1, msg("Enter your password")).max(72, msg("Use 72 characters or fewer")),
+});
+
+export const newPasswordSchema = z
+  .object({ password: passwordSchema, confirm: z.string() })
+  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: msg("The two passwords do not match") });

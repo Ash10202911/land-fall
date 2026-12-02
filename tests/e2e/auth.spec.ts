@@ -19,6 +19,13 @@ test("a company creates an account with a password, sets up, signs out, and sign
   await page.getByRole("button", { name: "Join the tribe" }).click();
   await expect(page.getByText("Use at least 8 characters")).toBeVisible();
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  // Hidden while typing; the eye button shows it, and hides it again.
+  const passwordBox = page.getByLabel("Password", { exact: true });
+  await expect(passwordBox).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(passwordBox).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(passwordBox).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Join the tribe" }).click();
 
   // The company name carries over; country, website and type are asked next.

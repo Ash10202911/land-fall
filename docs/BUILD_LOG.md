@@ -169,3 +169,14 @@ Written by Claude Code during `/build-core`.
 | - Needs in production | open | In Supabase: Authentication, Providers, Email: choose whether "Confirm email" is on (recommended on, so addresses are proven) and set minimum password length to 8; add the site address and /auth/callback to the redirect URLs; connect custom SMTP (Resend), because the built-in sender only delivers to team members and is rate limited |
 | - Not done | open | Bot check on sign-up (needs a Turnstile key); showing the owner's email on the admin company card |
 | Checks | pass | lint, typecheck, build clean; npm test 154 passed; test:rls 119 passed; Playwright 19 passed (5 new auth tests, including a real reset email followed from the local inbox) |
+
+## Speed, password field and pointer fixes
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Pages slow to switch | fixed | Server functions ran in Washington (iad1) while the database is in Singapore (ap-southeast-1): every query crossed the Pacific. vercel.json now pins functions to Singapore (sin1) |
+| Instant feedback on taps | done | Loading screen for jobs, quotes, lanes, request and profile. Not on /admin, so a non-admin still gets a real 404 status there (journey test) |
+| Requester / Quoter switch | done | The tapped side lights up at once (optimistic), the page follows |
+| Password shown while typing at sign-up | fixed | The field only hid text after pressing the eye; it now starts hidden (browser test) |
+| Hand pointer | fixed | Tailwind 4 gives buttons the arrow; buttons, tabs, selects and labels now show the hand |
+| - Note | noted | Inside the loading screens, a job page that does not exist shows the not-found page with a 200 status (marked noindex by Next.js) |
+| Checks | pass | lint, typecheck, build clean; npm test 154 passed; Playwright 19 passed |

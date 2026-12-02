@@ -1,14 +1,12 @@
 "use client";
 
-import { useRef } from "react";
-import { useFormStatus } from "react-dom";
+import { useOptimistic, useRef } from "react";
 import { setViewMode } from "@/app/(app)/mode-actions";
 import { MODE_LABEL, VIEW_MODES, type ViewMode } from "@/lib/mode";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n-provider";
 
 function Option({ value, active }: { value: ViewMode; active: boolean }) {
-  const { pending } = useFormStatus();
   const t = useT();
   return (
     <button
@@ -16,11 +14,9 @@ function Option({ value, active }: { value: ViewMode; active: boolean }) {
       role="radio"
       aria-checked={active}
       tabIndex={active ? 0 : -1}
-      disabled={pending}
       className={cn(
         "min-h-11 rounded-xl px-3 text-sm font-semibold transition-colors sm:px-4",
         active ? "bg-primary text-primary-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
-        pending && "opacity-70",
       )}
     >
       {t(MODE_LABEL[value])}
@@ -31,9 +27,11 @@ function Option({ value, active }: { value: ViewMode; active: boolean }) {
 /**
  * Segmented Requester / Quoter switch. Each option is a small form posting to a server action, so it
  * works even before the page's JavaScript has loaded. Arrow keys move between the two options.
+ * The tapped side lights up straight away; the page underneath follows when the server answers.
  */
 export function ModeSwitch({ mode }: { mode: ViewMode }) {
   const t = useT();
+  const [shown, showNow] = useOptimistic(mode);
   const forms = useRef<Record<ViewMode, HTMLFormElement | null>>({ requester: null, quoter: null });
   return (
     <div
@@ -43,7 +41,7 @@ export function ModeSwitch({ mode }: { mode: ViewMode }) {
       onKeyDown={(e) => {
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           e.preventDefault();
-          forms.current[mode === "requester" ? "quoter" : "requester"]?.requestSubmit();
+          forms.current[shown === "requester" ? "quoter" : "requester"]?.requestSubmit();
         }
       }}
     >
@@ -53,9 +51,12 @@ export function ModeSwitch({ mode }: { mode: ViewMode }) {
           ref={(el) => {
             forms.current[m] = el;
           }}
-          action={setViewMode.bind(null, m)}
+          action={async () => {
+            showNow(m);
+            await setViewMode(m);
+          }}
         >
-          <Option value={m} active={m === mode} />
+          <Option value={m} active={m === shown} />
         </form>
       ))}
     </div>

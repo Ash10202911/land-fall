@@ -46,7 +46,7 @@ function Field({
         <input
           id={id}
           name={name}
-          type={password && shown ? "text" : type}
+          type={password ? (shown ? "text" : "password") : type}
           autoComplete={autoComplete}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}

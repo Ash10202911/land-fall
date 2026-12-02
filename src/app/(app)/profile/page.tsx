@@ -7,6 +7,7 @@ import { ProfileForm } from "./profile-form";
 import { PasswordForm } from "@/app/reset-password/password-form";
 import { signOut } from "./actions";
 import { getT } from "@/lib/i18n/server";
+import { BRAND } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Profile" };
@@ -38,7 +39,11 @@ export default async function ProfilePage() {
         {website ? <p className="text-sm text-muted-foreground">{website}</p> : null}
         {company.trust_level !== "verified" ? (
           <p className="text-sm">
-            {t("Get verified to award jobs. An admin reviews companies by hand; contact the CargoTribe team to start.")}
+            {t("Get verified to award jobs. An admin reviews companies by hand. To start, email us at")}{" "}
+            <a href={`mailto:${BRAND.supportEmail}`} className="font-medium text-accent underline">
+              {BRAND.supportEmail}
+            </a>
+            .
           </p>
         ) : null}
         <p className="text-sm text-muted-foreground">{t("Signed in as {email}", { email: me.email })}</p>

@@ -9,17 +9,17 @@ test("a company creates an account with a password, sets up, signs out, and sign
   const email = emailFor("pw");
   const company = `E2E Password Freight ${runId}`;
 
-  // Create account: company name, email and password.
+  // Join the tribe: company name, email and password.
   await page.goto("/sign-in");
-  await expect(page.getByRole("tab", { name: "Create account" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Join the tribe" })).toHaveAttribute("aria-selected", "true");
   await page.getByLabel("Company name").fill(company);
   await page.getByLabel("Work email").fill(email);
   // A password that is too short is refused on the field, not sent.
   await page.getByLabel("Password", { exact: true }).fill("short");
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Join the tribe" }).click();
   await expect(page.getByText("Use at least 8 characters")).toBeVisible();
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Join the tribe" }).click();
 
   // The company name carries over; country, website and type are asked next.
   await expect(page).toHaveURL(/\/onboarding/);
@@ -62,7 +62,7 @@ test("the same email cannot join twice, and the error says what to do", async ({
   await page.getByLabel("Company name").fill(`E2E Dup ${runId}`);
   await page.getByLabel("Work email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Join the tribe" }).click();
   await expect(page.getByText("That email already has an account")).toBeVisible();
 });
 

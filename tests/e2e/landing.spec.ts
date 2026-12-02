@@ -9,8 +9,8 @@ test("the sign-in page is the CargoTribe landing page: sign-in up front, and the
   // The pitch and the way in are on the first screen.
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Freight's easier with friends");
   await expect(page.getByRole("img", { name: "CargoTribe" }).first()).toBeVisible();
-  await expect(page.getByLabel("Email address")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Join the tribe" }).first()).toBeVisible();
+  await expect(page.getByLabel("Company name")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Create account" })).toBeVisible();
 
   // "A day on CargoTribe": tapping a step changes the story and the screen.
   await page.getByRole("tab", { name: "Mei compares" }).click();

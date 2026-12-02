@@ -154,3 +154,18 @@ Written by Claude Code during `/build-core`.
 | - Honest content | noted | No statistics, testimonials or savings claims. People and prices in the demos are made up and labelled |
 | - Not done | open | Videos have captions only, no voice-over; Chinese copy; in-portal colours still teal. The videos total about 9 MB and load on demand |
 | Checks | pass | lint, typecheck, build clean; Playwright 14 passed (landing test now taps through each demo) |
+
+## Sign-in with email and password
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Create account with company name, email and password | done | Landing card, "Create account" tab. Country, website and company type follow on the setup page, with the company name already filled in |
+| Sign in with email and password | done | "Sign in" tab. A wrong email or password gets one message that does not say which was wrong |
+| Forgot password | done | Emails a reset link; the answer is the same whether or not the address has an account. The link signs the person in and opens "Choose a new password" |
+| Set a password later | done | Profile page, for anyone who first joined by emailed link |
+| Emailed sign-in link kept as a backup | done | "Email me a sign-in link instead" |
+| Password rules | done | 8 to 72 characters, typed twice when set or changed. Local Supabase config set to match (minimum_password_length = 8) |
+| Typed fields survive a mistake | fixed | React clears every field after a form action; a wrong password would have wiped the email and company name. The new forms submit without the automatic reset (browser test proves it) |
+| Company name reaches the admin | done | Admin page already shows name, country, type and website; verification stays a manual admin step. Companies start Basic |
+| - Needs in production | open | In Supabase: Authentication, Providers, Email: choose whether "Confirm email" is on (recommended on, so addresses are proven) and set minimum password length to 8; add the site address and /auth/callback to the redirect URLs; connect custom SMTP (Resend), because the built-in sender only delivers to team members and is rate limited |
+| - Not done | open | Bot check on sign-up (needs a Turnstile key); showing the owner's email on the admin company card |
+| Checks | pass | lint, typecheck, build clean; npm test 154 passed; test:rls 119 passed; Playwright 19 passed (5 new auth tests, including a real reset email followed from the local inbox) |

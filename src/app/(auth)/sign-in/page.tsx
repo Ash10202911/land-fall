@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { Bricolage_Grotesque, Caveat } from "next/font/google";
 import { BadgeCheck, Bell, EyeOff, FileSpreadsheet, Handshake, Lock, MessagesSquare, Repeat, Scale } from "lucide-react";
 import { getMe } from "@/lib/auth";
-import { SignInForm } from "./sign-in-form";
-import { getT } from "@/lib/i18n/server";
+import { AuthCard, type AuthMode } from "./auth-card";
 import { BeforeAfter } from "./landing/before-after";
 import { HeroCollage } from "./landing/hero-collage";
 import { JourneyDemo } from "./landing/journey-demo";
@@ -55,12 +54,12 @@ function Heading({ note, children, sub }: { note?: string; children: React.React
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; mode?: string }>;
 }) {
-  const t = await getT();
   const me = await getMe();
   if (me) redirect(me.company ? "/jobs" : "/onboarding");
-  const { error } = await searchParams;
+  const { error, mode } = await searchParams;
+  const defaultMode: AuthMode = mode === "signin" ? "signin" : "join";
 
   return (
     <main
@@ -84,7 +83,7 @@ export default async function SignInPage({
 
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8">
           <Image src="/brand/cargotribe-logo.webp" alt="CargoTribe" width={2000} height={500} className="h-9 w-auto mix-blend-multiply sm:h-11" priority />
-          <a href="#sign-in" className="rounded-full px-4 py-2 text-[15px] font-bold text-[#0b3a6e] ring-1 ring-[#0b3a6e]/25 hover:bg-white/70">
+          <a href="/sign-in?mode=signin#sign-in" className="rounded-full px-4 py-2 text-[15px] font-bold text-[#0b3a6e] ring-1 ring-[#0b3a6e]/25 hover:bg-white/70">
             Sign in
           </a>
         </div>
@@ -99,16 +98,8 @@ export default async function SignInPage({
               Where freight agents and forwarders find each other, for cargo moving in and out of Australia and New Zealand. Post once, compare in one place, award with confidence.
             </p>
 
-            <div id="sign-in" className="mt-8 max-w-lg scroll-mt-8">
-              {error ? (
-                <p role="alert" className="mb-3 text-sm text-destructive">
-                  {t("That sign-in link did not work or has expired. Request a new one below.")}
-                </p>
-              ) : null}
-              <SignInForm inline />
-              <p className="mt-3 text-[15px] text-[#5a6f86]">
-                No password. We email you a link, and it takes about a minute. Already a member? Same box.
-              </p>
+            <div id="sign-in" className="mt-8 max-w-md scroll-mt-8">
+              <AuthCard defaultMode={defaultMode} error={Boolean(error)} />
             </div>
             <p className="mt-5 text-[15px] text-[#4a6785]">
               Want to see it first?{" "}
@@ -229,7 +220,7 @@ export default async function SignInPage({
           <h2 className="mx-auto mt-1 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Come and join the tribe</h2>
           <p className="mx-auto mt-4 max-w-[46ch] text-lg text-[#d8efff]">An email address and about a minute. No password, no card.</p>
           <a
-            href="#sign-in"
+            href="/sign-in?mode=join#sign-in"
             className="mt-8 inline-flex min-h-14 items-center rounded-2xl bg-[#ffb454] px-8 text-lg font-extrabold text-[#0b2f57] transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Join the tribe

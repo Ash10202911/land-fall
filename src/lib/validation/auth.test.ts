@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { onboardingSchema, profileSchema, safeNextPath, signInSchema, websiteSchema } from "./auth";
+import {
+  newPasswordSchema,
+  onboardingSchema,
+  passwordSchema,
+  passwordSignInSchema,
+  profileSchema,
+  safeNextPath,
+  signInSchema,
+  signUpSchema,
+  websiteSchema,
+} from "./auth";
 
 describe("signInSchema", () => {
   it("normalises a valid email", () => {
@@ -54,5 +64,45 @@ describe("safeNextPath", () => {
     expect(safeNextPath("//evil.com")).toBe("/jobs");
     expect(safeNextPath("https://evil.com")).toBe("/jobs");
     expect(safeNextPath(null)).toBe("/jobs");
+  });
+});
+
+describe("passwords", () => {
+  it("needs 8 to 72 characters", () => {
+    expect(passwordSchema.safeParse("short").success).toBe(false);
+    expect(passwordSchema.safeParse("a".repeat(7)).success).toBe(false);
+    expect(passwordSchema.safeParse("a".repeat(8)).success).toBe(true);
+    expect(passwordSchema.safeParse("a".repeat(72)).success).toBe(true);
+    expect(passwordSchema.safeParse("a".repeat(73)).success).toBe(false);
+  });
+  it("accepts spaces and symbols, and does not trim them", () => {
+    expect(passwordSchema.parse("  two words!  ")).toBe("  two words!  ");
+  });
+});
+
+describe("signUpSchema", () => {
+  const ok = { companyName: "Acme Freight", email: " Boss@Acme.COM ", password: "correct horse battery" };
+  it("takes company name, email and password, and cleans the email", () => {
+    const r = signUpSchema.parse(ok);
+    expect(r.email).toBe("boss@acme.com");
+    expect(r.companyName).toBe("Acme Freight");
+  });
+  it("refuses a missing company name, a bad email or a short password", () => {
+    expect(signUpSchema.safeParse({ ...ok, companyName: "" }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...ok, email: "nope" }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...ok, password: "1234567" }).success).toBe(false);
+  });
+});
+
+describe("passwordSignInSchema and newPasswordSchema", () => {
+  it("sign-in only needs something typed, so an old short password can still be tried", () => {
+    expect(passwordSignInSchema.safeParse({ email: "a@b.co", password: "x" }).success).toBe(true);
+    expect(passwordSignInSchema.safeParse({ email: "a@b.co", password: "" }).success).toBe(false);
+  });
+  it("a new password must be typed twice the same way", () => {
+    expect(newPasswordSchema.safeParse({ password: "long enough pw", confirm: "long enough pw" }).success).toBe(true);
+    const r = newPasswordSchema.safeParse({ password: "long enough pw", confirm: "different pw!!" });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0].path).toEqual(["confirm"]);
   });
 });

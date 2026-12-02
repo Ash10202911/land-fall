@@ -7,7 +7,7 @@ import { completeOnboarding } from "./actions";
 import type { FormState } from "@/lib/validation/auth";
 import { useT } from "@/components/i18n-provider";
 
-export function OnboardingForm() {
+export function OnboardingForm({ defaultCompanyName = "" }: { defaultCompanyName?: string }) {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(completeOnboarding, {});
   const e = state.errors ?? {};
@@ -17,6 +17,7 @@ export function OnboardingForm() {
         <Input
           id="companyName"
           name="companyName"
+          defaultValue={defaultCompanyName}
           autoComplete="organization"
           aria-invalid={Boolean(e.companyName)}
           required

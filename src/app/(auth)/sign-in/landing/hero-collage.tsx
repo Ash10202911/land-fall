@@ -10,8 +10,8 @@ const card =
  */
 export function HeroCollage() {
   return (
-    <div className="relative mx-auto h-[30rem] w-full max-w-[27rem] self-end sm:h-[33rem]">
-      <div className="absolute left-1/2 top-4 -translate-x-1/2">
+    <div className="relative mx-auto h-[30rem] w-full max-w-[27rem] sm:h-[33rem] lg:self-center">
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[12%] lg:bottom-auto lg:top-4 lg:translate-y-0">
         <HeroVideo />
       </div>
 

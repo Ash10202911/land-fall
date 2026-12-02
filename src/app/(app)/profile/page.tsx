@@ -4,6 +4,7 @@ import { Badge, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { requireMember } from "@/lib/auth";
 import { ProfileForm } from "./profile-form";
+import { PasswordForm } from "@/app/reset-password/password-form";
 import { signOut } from "./actions";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -46,6 +47,14 @@ export default async function ProfilePage() {
       <Card>
         <h2 className="mb-3 font-semibold">{t("Your contact details")}</h2>
         <ProfileForm fullName={me.full_name} phone={me.phone ?? ""} />
+      </Card>
+
+      <Card>
+        <h2 className="font-semibold">{t("Password")}</h2>
+        <p className="mb-3 mt-1 text-sm text-muted-foreground">
+          {t("Set a password to sign in with your email, without waiting for a link.")}
+        </p>
+        <PasswordForm label={t("New password")} />
       </Card>
 
       {me.is_admin ? (

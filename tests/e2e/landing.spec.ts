@@ -32,12 +32,12 @@ test("the sign-in page is the CargoTribe landing page: sign-in up front, and the
   await expect(page.getByText("One click, and it is sent.")).toBeVisible();
   await expect(page.getByText("Quote sent").first()).toBeVisible();
 
-  // Real recordings: choose one, it loads with its poster and plays on request.
-  await page.getByRole("tab", { name: "Quote fast" }).scrollIntoViewIfNeeded();
-  await page.getByRole("tab", { name: "Quote fast" }).click();
-  await expect(page.getByRole("heading", { name: "Your rate card does the typing." })).toBeVisible();
-  const video = page.locator("video[aria-label^='Screen recording']");
-  await expect(video).toHaveAttribute("src", /video-quote\.webm/);
+  // Real recordings, side by side: tap one and it plays where it is; the others keep their play button.
+  await page.getByRole("button", { name: "Play: Quote fast" }).scrollIntoViewIfNeeded();
+  await expect(page.getByText("Your rate card does the typing.")).toBeVisible();
+  await page.getByRole("button", { name: "Play: Quote fast" }).click();
+  await expect(page.locator("video[aria-label='Screen recording: Quote fast']")).toHaveAttribute("src", /video-quote\.webm/);
+  await expect(page.getByRole("button", { name: "Play: Post a job" })).toBeVisible();
   for (const file of ["video-post", "video-compare", "video-quote"]) {
     const res = await page.request.get(`/marketing/${file}.webm`);
     expect(res.status(), file).toBe(200);

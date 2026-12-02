@@ -168,36 +168,9 @@ export function JourneyDemo() {
     return () => clearInterval(timer);
   }, [driving]);
 
-  const s = STEPS[step];
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)] lg:gap-16">
-      <div>
-        <div role="tablist" aria-label="A day on CargoTribe" className="flex flex-wrap gap-2">
-          {STEPS.map((t, i) => (
-            <button
-              key={t.short}
-              role="tab"
-              aria-selected={i === step}
-              onClick={() => {
-                setDriving(true);
-                setStep(i);
-              }}
-              className={`min-h-11 rounded-full px-4 text-[14px] font-bold transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#3cb9fc] ${
-                i === step ? "bg-[#0c5a9c] text-white" : "bg-white text-[#0b2f57] ring-1 ring-[#eadfce] hover:bg-[#fff1dc]"
-              }`}
-            >
-              {t.short}
-            </button>
-          ))}
-        </div>
-        <div className="mt-7 min-h-[11rem] max-w-[34rem]" aria-live="polite">
-          <p className="text-sm font-bold text-[#c2620f]">{s.who}</p>
-          <h3 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{s.title}</h3>
-          <p className="mt-3 text-lg leading-relaxed text-[#5a6f86]">{s.text}</p>
-        </div>
-      </div>
-
-      <div className="mx-auto w-[min(290px,82vw)] overflow-hidden rounded-[2.2rem] border-[5px] border-[#1d2f4d] bg-white shadow-[0_28px_50px_-26px_rgba(70,45,10,0.55)]">
+    <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-20">
+      <div className="mx-auto w-[min(290px,82vw)] overflow-hidden rounded-[2.2rem] border-[5px] border-[#1d2f4d] bg-white shadow-[0_28px_50px_-26px_rgba(70,45,10,0.55)] lg:mx-0">
         <div className="flex items-center justify-between bg-[#0b2f57] px-4 py-2 text-[11px] font-bold text-white">
           <span>CargoTribe</span>
           <span className="text-[#7fd0ff]">{step + 1} of {STEPS.length}</span>
@@ -206,6 +179,46 @@ export function JourneyDemo() {
           <Screen step={step} />
         </div>
       </div>
+
+      <ol role="tablist" aria-label="A day on CargoTribe" aria-orientation="vertical" className="relative order-first lg:order-none">
+        <span className="absolute bottom-6 left-[1.1rem] top-6 w-px bg-[#e6d8c2]" aria-hidden />
+        {STEPS.map((t, i) => {
+          const active = i === step;
+          return (
+            <li key={t.short} className="relative">
+              <button
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setDriving(true);
+                  setStep(i);
+                }}
+                className={`flex w-full items-start gap-4 rounded-2xl p-2 text-left transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#3cb9fc] ${
+                  active ? "bg-white shadow-[0_14px_30px_-22px_rgba(90,60,20,0.5)] ring-1 ring-[#eadfce]" : "hover:bg-[#fff6ea]"
+                }`}
+              >
+                <span
+                  className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-extrabold transition-colors ${
+                    active ? "bg-[#0b3a6e] text-white" : "bg-[#fffdf9] text-[#0b2f57] ring-1 ring-[#e6d8c2]"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 pb-1 pt-1.5">
+                  <span className={`block text-[17px] ${active ? "font-extrabold" : "font-bold text-[#5a6f86]"}`}>{t.short}</span>
+                  {active ? (
+                    <span className="mt-2 block animate-[screen-in_.4s_ease-out]" aria-live="polite">
+                      <span className="block text-sm font-bold text-[#c2620f]">{t.who}</span>
+                      <span className="mt-1 block text-xl font-extrabold leading-snug tracking-tight">{t.title}</span>
+                      <span className="mt-1.5 block text-[16px] leading-relaxed text-[#5a6f86]">{t.text}</span>
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

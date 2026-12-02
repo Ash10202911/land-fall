@@ -39,12 +39,15 @@ const FORWARDER_POINTS = [
   { icon: BadgeCheck, text: "A Verified badge, so agents know who they are dealing with" },
 ];
 
+/** Heading on the left, its sentence on the right on wide screens, so a section never opens on an empty corner. */
 function Heading({ note, children, sub }: { note?: string; children: React.ReactNode; sub?: string }) {
   return (
-    <div className="max-w-[40rem]">
-      {note ? <p className="font-hand text-2xl text-[#c2620f]">{note}</p> : null}
-      <h2 className="text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">{children}</h2>
-      {sub ? <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-[#5a6f86]">{sub}</p> : null}
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
+      <div>
+        {note ? <p className="font-hand text-2xl text-[#c2620f]">{note}</p> : null}
+        <h2 className="max-w-[18ch] text-3xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl">{children}</h2>
+      </div>
+      {sub ? <p className="max-w-[48ch] text-lg leading-relaxed text-[#5a6f86] lg:pb-1.5">{sub}</p> : null}
     </div>
   );
 }
@@ -93,7 +96,7 @@ export default async function SignInPage({
               Freight&apos;s easier with friends.
             </h1>
             <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-[#4a6785]">
-              CargoTribe is where freight agents and forwarders find each other, for cargo moving into or out of Australia and New Zealand. Post once, compare in one place, award with confidence.
+              Where freight agents and forwarders find each other, for cargo moving in and out of Australia and New Zealand. Post once, compare in one place, award with confidence.
             </p>
 
             <div id="sign-in" className="mt-8 max-w-lg scroll-mt-8">
@@ -122,7 +125,7 @@ export default async function SignInPage({
 
       {/* A day on CargoTribe, tap through */}
       <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-        <Heading note="Here is how a quote travels" sub="Two people, one container, five steps. Tap through, or just watch. It works the same the other way round: a forwarder in Australia posting an export gets quotes from forwarders at the other end.">
+        <Heading note="Here is how a quote travels" sub="Two people, one container, five steps. It works the same the other way round: a forwarder in Australia posting an export gets quotes from forwarders at the other end.">
           From &ldquo;I have cargo&rdquo; to &ldquo;it&apos;s sorted&rdquo;
         </Heading>
         <div className="mt-10">

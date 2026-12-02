@@ -75,74 +75,64 @@ export function HeroVideo() {
   );
 }
 
-/** Three recordings of the real portal, with captions burned in. Pick one and it plays. */
+/** Three recordings of the real portal, side by side. Tap one and it plays where it is. */
 export function VideoDemos() {
-  const [active, setActive] = useState(0);
-  const [started, setStarted] = useState(false);
-  const ref = useRef<HTMLVideoElement>(null);
-  const current = VIDEOS[active];
+  const [playing, setPlaying] = useState<string | null>(null);
+  const refs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   useEffect(() => {
-    const v = ref.current;
-    if (!v || !started) return;
-    v.load();
-    void v.play().catch(() => {});
-  }, [active, started]);
+    for (const [id, el] of Object.entries(refs.current)) {
+      if (!el) continue;
+      if (id === playing) {
+        el.load();
+        void el.play().catch(() => {});
+      } else {
+        el.pause();
+      }
+    }
+  }, [playing]);
 
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] lg:gap-16">
-      <div>
-        <div role="tablist" aria-label="Demo videos" className="flex flex-wrap gap-2">
-          {VIDEOS.map((v, i) => (
-            <button
-              key={v.id}
-              role="tab"
-              id={`video-tab-${v.id}`}
-              aria-selected={i === active}
-              aria-controls="video-panel"
-              onClick={() => {
-                setActive(i);
-                setStarted(true);
-              }}
-              className={`min-h-11 rounded-full px-5 text-[15px] font-bold transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#3cb9fc] ${
-                i === active ? "bg-[#0c5a9c] text-white" : "bg-white text-[#0b2f57] ring-1 ring-[#eadfce] hover:bg-[#fff1dc]"
-              }`}
-            >
-              {v.tab}
-            </button>
-          ))}
-        </div>
-        <div id="video-panel" role="tabpanel" aria-labelledby={`video-tab-${current.id}`} className="mt-7 max-w-[34rem]">
-          <p className="text-sm font-bold text-[#c2620f]">{current.who}</p>
-          <h3 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{current.title}</h3>
-          <p className="mt-3 text-lg leading-relaxed text-[#5a6f86]">{current.body}</p>
-        </div>
-      </div>
-
-      <div className="relative mx-auto w-[min(300px,80vw)]">
-        <Phone>
-          <video
-            ref={ref}
-            className="block h-auto w-full bg-[#0b2f57]"
-            poster={current.poster}
-            src={started ? current.src : undefined}
-            muted
-            playsInline
-            controls={started}
-            preload="none"
-            aria-label={`Screen recording: ${current.tab}`}
-          />
-        </Phone>
-        {!started ? (
-          <button
-            onClick={() => setStarted(true)}
-            className="absolute inset-0 m-auto grid h-20 w-20 place-items-center rounded-full bg-[#ffb454] text-[#0b2f57] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.5)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
-            aria-label={`Play: ${current.tab}`}
-          >
-            <Play className="ml-1 h-9 w-9 fill-current" aria-hidden />
-          </button>
-        ) : null}
-      </div>
+    <div className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0 sm:pb-0">
+      {VIDEOS.map((v) => {
+        const on = playing === v.id;
+        return (
+          <figure key={v.id} className="w-[74vw] shrink-0 snap-center sm:w-auto">
+            <div className="relative mx-auto w-full max-w-[270px]">
+              <Phone>
+                <video
+                  ref={(el) => {
+                    refs.current[v.id] = el;
+                  }}
+                  className="block h-auto w-full bg-[#1d2f4d]"
+                  poster={v.poster}
+                  src={on ? v.src : undefined}
+                  muted
+                  playsInline
+                  controls={on}
+                  preload="none"
+                  onEnded={() => setPlaying(null)}
+                  aria-label={`Screen recording: ${v.tab}`}
+                />
+              </Phone>
+              {!on ? (
+                <button
+                  onClick={() => setPlaying(v.id)}
+                  className="absolute inset-0 m-auto grid h-16 w-16 place-items-center rounded-full bg-[#ffb454] text-[#0b2f57] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.5)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#3cb9fc]"
+                  aria-label={`Play: ${v.tab}`}
+                >
+                  <Play className="ml-1 h-7 w-7 fill-current" aria-hidden />
+                </button>
+              ) : null}
+            </div>
+            <figcaption className="mx-auto mt-5 max-w-[270px]">
+              <p className="text-sm font-bold text-[#c2620f]">{v.who}</p>
+              <p className="mt-1 text-lg font-extrabold leading-snug">{v.title}</p>
+              <p className="mt-1 text-[15px] leading-relaxed text-[#5a6f86]">{v.body}</p>
+            </figcaption>
+          </figure>
+        );
+      })}
     </div>
   );
 }

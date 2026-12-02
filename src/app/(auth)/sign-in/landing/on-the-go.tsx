@@ -175,7 +175,7 @@ export function OnTheGo() {
           Your rate card fills the quote in, so quoting is open it, check it, send it, whether you are at a desk or away from one.
         </p>
 
-        <div role="tablist" aria-label="Quoting step by step" className="mt-7 flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Quoting step by step" className="-mx-5 mt-7 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {STEPS.map((t, i) => (
             <button
               key={t.tab}
@@ -185,7 +185,7 @@ export function OnTheGo() {
                 setDriving(true);
                 setStep(i);
               }}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[15px] font-bold transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#3cb9fc] ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[15px] font-bold transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#3cb9fc] ${
                 i === step ? "bg-[#0b3a6e] text-white" : "bg-white text-[#0b2f57] ring-1 ring-[#eadfce] hover:bg-[#fff1dc]"
               }`}
             >
@@ -209,9 +209,9 @@ export function OnTheGo() {
         </p>
       </div>
 
-      <div className="relative pb-14 lg:pb-12 lg:pr-10">
+      <div className="relative lg:pb-12 lg:pr-10">
         <Desk step={step} />
-        <div className="absolute bottom-0 right-2 lg:-right-2">
+        <div className="mt-5 flex justify-center lg:absolute lg:-right-2 lg:bottom-0 lg:mt-0">
           <Pocket step={step} />
         </div>
       </div>

@@ -89,6 +89,22 @@ body {
     background: var(--accent-soft);
     color: var(--primary);
   }
+  /* Tailwind 4 gives buttons the default arrow; anything you can press should show the hand. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="radio"],
+  select,
+  summary,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 *:focus-visible {

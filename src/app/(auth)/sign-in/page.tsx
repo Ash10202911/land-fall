@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Bricolage_Grotesque, Caveat } from "next/font/google";
 import { BadgeCheck, Bell, EyeOff, FileSpreadsheet, Handshake, Lock, MessagesSquare, Repeat, Scale } from "lucide-react";
 import { getMe } from "@/lib/auth";
+import { BRAND } from "@/lib/brand";
 import { AuthCard, type AuthMode } from "./auth-card";
 import { BeforeAfter } from "./landing/before-after";
 import { HeroCollage } from "./landing/hero-collage";
@@ -218,7 +219,7 @@ export default async function SignInPage({
         <div className="mx-auto w-full max-w-6xl px-5 py-16 text-center sm:px-8 sm:py-24">
           <p className="font-hand text-3xl text-[#ffd98a]">Pull up a chair</p>
           <h2 className="mx-auto mt-1 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Come and join the tribe</h2>
-          <p className="mx-auto mt-4 max-w-[46ch] text-lg text-[#d8efff]">An email address and about a minute. No password, no card.</p>
+          <p className="mx-auto mt-4 max-w-[46ch] text-lg text-[#d8efff]">Your company name, an email and a password. About a minute, and no card needed.</p>
           <a
             href="/sign-in?mode=join#sign-in"
             className="mt-8 inline-flex min-h-14 items-center rounded-2xl bg-[#ffb454] px-8 text-lg font-extrabold text-[#0b2f57] transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -234,7 +235,18 @@ export default async function SignInPage({
             <Image src="/brand/cargotribe-icon.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
             CargoTribe
           </span>
-          <span>cargotribe.com.au · Sealed freight quotes for agents and forwarders</span>
+          <span className="flex flex-col gap-1 sm:items-end">
+            <span>
+              Questions? Email{" "}
+              <a
+                href={`mailto:${BRAND.supportEmail}`}
+                className="font-semibold text-[#0b3a6e] underline decoration-[#ffb454] decoration-2 underline-offset-4 hover:text-[#0c5a9c]"
+              >
+                {BRAND.supportEmail}
+              </a>
+            </span>
+            <span>cargotribe.com.au · Sealed freight quotes for agents and forwarders</span>
+          </span>
         </div>
       </footer>
     </main>

@@ -49,6 +49,11 @@ test("the sign-in page is the CargoTribe landing page: sign-in up front, and the
   await page.getByRole("group", { name: "Destination port" }).getByRole("button", { name: "New Zealand" }).click();
   await expect(page.getByText("New job on your lane: Europe to New Zealand")).toBeVisible();
 
+  // The footer gives a way to reach a person.
+  const support = page.getByRole("link", { name: "customerservice@cargotribe.com.au" });
+  await support.scrollIntoViewIfNeeded();
+  await expect(support).toHaveAttribute("href", "mailto:customerservice@cargotribe.com.au");
+
   // The closing button takes the visitor back to the form.
   await page.getByRole("link", { name: "Join the tribe" }).click();
   await expect(page.locator("#sign-in")).toBeInViewport();

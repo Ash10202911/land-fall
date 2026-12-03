@@ -33,7 +33,24 @@ export const websiteSchema = z
     }
   });
 
+const fullNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Enter your full name")
+  .max(120, "Name must be 120 characters or fewer");
+
+/** A mobile number the award winner can call. Digits, spaces, + ( ) - and dots, with at least 8 digits. */
+export const mobileSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter your mobile number")
+  .max(40, "Phone must be 40 characters or fewer")
+  .regex(/^[0-9+()\-.\s]*$/, "Use digits, spaces, + and - only")
+  .refine((v) => v.replace(/\D/g, "").length >= 8, "Enter your full mobile number, with the country code");
+
 export const onboardingSchema = z.object({
+  fullName: fullNameSchema,
+  mobile: mobileSchema,
   companyName: z
     .string()
     .trim()
@@ -49,11 +66,7 @@ export const onboardingSchema = z.object({
 });
 
 export const profileSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Enter your full name")
-    .max(120, "Name must be 120 characters or fewer"),
+  fullName: fullNameSchema,
   phone: z
     .string()
     .trim()

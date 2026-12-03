@@ -28,14 +28,25 @@ test("a company creates an account with a password, sets up, signs out, and sign
   await expect(passwordBox).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Join the tribe" }).click();
 
-  // The company name carries over; country, website and type are asked next.
+  // The company name carries over; contact name, mobile, country, website and type are asked next.
   await expect(page).toHaveURL(/\/onboarding/);
   await expect(page.getByLabel("Company name")).toHaveValue(company);
+  await page.getByLabel("Your name").fill("Pat Password");
   await page.getByLabel("Country").fill("Australia");
   await page.getByLabel("Company website").fill("pw-freight.example.com");
   await page.getByLabel("Your company is a").selectOption("forwarder");
+  // No mobile: refused on the field, nothing created.
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("Enter your mobile number")).toBeVisible();
+  await expect(page).toHaveURL(/\/onboarding/);
+  await page.getByLabel("Mobile").fill("+61 412 345 678");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/jobs$/);
+  // The contact details are saved on the person's profile.
+  await page.goto("/profile");
+  await expect(page.getByLabel("Your name")).toHaveValue("Pat Password");
+  await expect(page.getByLabel("Phone")).toHaveValue("+61 412 345 678");
+  await page.goto("/jobs");
   expect(await expectNoHorizontalScroll(page)).toBe(0);
 
   // The company is stored as Basic (not verified) with its website on file for the admin to check.

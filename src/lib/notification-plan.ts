@@ -175,8 +175,9 @@ export function planNewCompanyEmail(args: {
   to: string;
   company: { name: string; country: string; role: "agent" | "forwarder"; website: string };
   ownerEmail: string | null;
+  contact?: { name: string; mobile: string };
 }): EmailMessage {
-  const { baseUrl, to, company, ownerEmail } = args;
+  const { baseUrl, to, company, ownerEmail, contact } = args;
   const kind = company.role === "agent" ? "Freight agent" : "Freight forwarder";
   return {
     to,
@@ -189,6 +190,7 @@ export function planNewCompanyEmail(args: {
       `Type: ${kind}`,
       `Website: ${company.website}`,
       ...(ownerEmail ? [`Signed up as: ${ownerEmail}`] : []),
+      ...(contact ? [`Contact: ${contact.name}, ${contact.mobile}`] : []),
       "",
       `Check the website, then verify them here: ${baseUrl.replace(/\/$/, "")}/admin`,
     ].join("\n"),

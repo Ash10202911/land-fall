@@ -13,6 +13,26 @@ export function OnboardingForm({ defaultCompanyName = "" }: { defaultCompanyName
   const e = state.errors ?? {};
   return (
     <form action={action} className="space-y-4" noValidate>
+      <Field label={t("Your name")} htmlFor="fullName" error={e.fullName}>
+        <Input id="fullName" name="fullName" autoComplete="name" aria-invalid={Boolean(e.fullName)} required />
+      </Field>
+      <Field
+        label={t("Mobile")}
+        htmlFor="mobile"
+        error={e.mobile}
+        hint={t("With the country code, for example +61 412 345 678. Only shared with the other company after an award.")}
+      >
+        <Input
+          id="mobile"
+          name="mobile"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="+61 412 345 678"
+          aria-invalid={Boolean(e.mobile)}
+          required
+        />
+      </Field>
       <Field label={t("Company name")} htmlFor="companyName" error={e.companyName}>
         <Input
           id="companyName"

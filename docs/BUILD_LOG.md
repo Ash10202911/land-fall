@@ -199,3 +199,23 @@ Written by Claude Code during `/build-core`.
 | Email when verified | done | Only a real change from Basic to Verified emails each member once, in their language; clicking Verify twice sends nothing twice (unit tests in verification-emails.test.ts) |
 | - Note | noted | These emails only send once RESEND_API_KEY and EMAIL_FROM are set in Vercel; until then they go to the server log like the other app notifications |
 | Checks | pass | lint, typecheck, build clean; npm test 157 passed. Playwright journey not run locally (an old dev server held the port); runs in CI |
+
+## Contact name and mobile at sign-up
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Asked at sign-up | done | Onboarding asks "Your name" and "Mobile" (with country code, at least 8 digits) before the company details; both required, checked with Zod on the server (auth.test.ts) |
+| Saved before the company exists | done | The profile is updated first (RLS profiles_update_own), then the onboard RPC runs, so no new company is left without a contact for the award winner |
+| Support email | done | The "New company to verify" email now has a Contact line with name and mobile (verification-emails.test.ts) |
+| Browser test | done | auth.spec: a missing mobile is refused on the field, and the saved name and mobile show on Profile; journey.spec fills both |
+| - Note | noted | Phone stays optional on the Profile page so existing members can still save their name; existing companies have no mobile until they add one |
+| Production data | done | TEST Orient Freight Agents, TEST Harbour Forwarding, TEST Southern Cross Logistics and Guest Demo Agency suspended; their 2 open jobs cancelled. Nothing deleted. Dals left as is |
+| Checks | pass | lint, typecheck, build clean; npm test 158 passed. Playwright runs in CI |
+
+## Sign-up and reset emails out of spam
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Sender records | checked | SPF (send.cargotribe.com.au via Resend), DKIM (resend._domainkey) and DMARC (p=none) all resolve; Titan records untouched. Resend click and open tracking are off |
+| Branded templates (production settings) | done | Confirm sign up, Magic link and Reset password in Supabase now use the CargoTribe templates in supabase/templates/: clear subject, why you got it, one button, support address |
+| Links on our own domain | done | Buttons go to https://www.cargotribe.com.au/auth/callback with token_hash (verifyOtp) instead of a supabase.co link. Same domain as the sender, and the link works in any browser, so opening it in the Gmail app no longer fails |
+| - Note | noted | Local Supabase still uses its default templates (the e2e reset test reads the default /verify link from Mailpit) |
+| - Later | todo | Once mail lands in the inbox for a few weeks, move DMARC to p=quarantine |

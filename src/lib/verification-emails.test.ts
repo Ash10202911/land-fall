@@ -8,7 +8,9 @@ describe("verification emails", () => {
       to: "customerservice@cargotribe.com.au",
       company: { name: "Acme Freight", country: "Australia", role: "agent", website: "https://acme.example.com" },
       ownerEmail: "jo@acme.example.com",
+      contact: { name: "Jo Smith", mobile: "+61 400 123 456" },
     });
+    expect(m.text).toContain("Contact: Jo Smith, +61 400 123 456");
     expect(m.to).toBe("customerservice@cargotribe.com.au");
     expect(m.subject).toBe("New company to verify: Acme Freight");
     expect(m.text).toContain("Website: https://acme.example.com");

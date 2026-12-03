@@ -22,6 +22,8 @@ async function signIn(page: Page, email: string) {
 
 async function onboard(page: Page, company: string, country: string, role: "agent" | "forwarder") {
   await expect(page).toHaveURL(/\/onboarding/);
+  await page.getByLabel("Your name").fill(`${company} contact`);
+  await page.getByLabel("Mobile").fill("+61 412 345 678");
   await page.getByLabel("Company name").fill(company);
   await page.getByLabel("Country").fill(country);
   await page.getByLabel("Company website").fill("acme-freight.example.com");

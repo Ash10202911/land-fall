@@ -231,6 +231,7 @@ export async function notifyQuestionAnswered(args: { jobId: string; questionId: 
 export async function notifyNewCompany(args: {
   company: { name: string; country: string; role: "agent" | "forwarder"; website: string };
   ownerEmail: string | null;
+  contact?: { name: string; mobile: string };
 }): Promise<void> {
   try {
     await sendEmail(planNewCompanyEmail({ baseUrl: appUrl(), to: BRAND.supportEmail, ...args }));

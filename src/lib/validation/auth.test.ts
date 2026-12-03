@@ -21,18 +21,28 @@ describe("signInSchema", () => {
 });
 
 describe("onboardingSchema", () => {
-  it("accepts the three fields", () => {
-    const r = onboardingSchema.safeParse({ companyName: "Acme Freight", country: "China", role: "agent", website: "acme.com" });
+  const person = { fullName: "Li Wei", mobile: "+86 138 0013 8000" };
+  it("accepts the company fields with a contact name and mobile", () => {
+    const r = onboardingSchema.safeParse({ ...person, companyName: "Acme Freight", country: "China", role: "agent", website: "acme.com" });
     expect(r.success).toBe(true);
   });
   it("rejects an unknown role and a short name", () => {
-    const ok = { country: "China", website: "acme.com" };
+    const ok = { ...person, country: "China", website: "acme.com" };
     expect(onboardingSchema.safeParse({ ...ok, companyName: "A", role: "agent" }).success).toBe(false);
     expect(onboardingSchema.safeParse({ ...ok, companyName: "Acme", role: "admin" }).success).toBe(false);
   });
   it("needs a website", () => {
-    expect(onboardingSchema.safeParse({ companyName: "Acme", country: "China", role: "agent" }).success).toBe(false);
-    expect(onboardingSchema.safeParse({ companyName: "Acme", country: "China", role: "agent", website: "  " }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...person, companyName: "Acme", country: "China", role: "agent" }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...person, companyName: "Acme", country: "China", role: "agent", website: "  " }).success).toBe(false);
+  });
+  it("needs a contact name and a full mobile number", () => {
+    const company = { companyName: "Acme", country: "China", role: "agent", website: "acme.com" };
+    expect(onboardingSchema.safeParse({ ...company, mobile: person.mobile }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...company, fullName: "Li Wei" }).success).toBe(false);
+    for (const bad of ["", "   ", "call me", "12345", "+61 4"]) {
+      expect(onboardingSchema.safeParse({ ...company, ...person, mobile: bad }).success, bad).toBe(false);
+    }
+    expect(onboardingSchema.safeParse({ ...company, ...person, mobile: "0412 345 678" }).success).toBe(true);
   });
 });
 

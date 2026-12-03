@@ -210,3 +210,12 @@ Written by Claude Code during `/build-core`.
 | - Note | noted | Phone stays optional on the Profile page so existing members can still save their name; existing companies have no mobile until they add one |
 | Production data | done | TEST Orient Freight Agents, TEST Harbour Forwarding, TEST Southern Cross Logistics and Guest Demo Agency suspended; their 2 open jobs cancelled. Nothing deleted. Dals left as is |
 | Checks | pass | lint, typecheck, build clean; npm test 158 passed. Playwright runs in CI |
+
+## Sign-up and reset emails out of spam
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Sender records | checked | SPF (send.cargotribe.com.au via Resend), DKIM (resend._domainkey) and DMARC (p=none) all resolve; Titan records untouched. Resend click and open tracking are off |
+| Branded templates (production settings) | done | Confirm sign up, Magic link and Reset password in Supabase now use the CargoTribe templates in supabase/templates/: clear subject, why you got it, one button, support address |
+| Links on our own domain | done | Buttons go to https://www.cargotribe.com.au/auth/callback with token_hash (verifyOtp) instead of a supabase.co link. Same domain as the sender, and the link works in any browser, so opening it in the Gmail app no longer fails |
+| - Note | noted | Local Supabase still uses its default templates (the e2e reset test reads the default /verify link from Mailpit) |
+| - Later | todo | Once mail lands in the inbox for a few weeks, move DMARC to p=quarantine |

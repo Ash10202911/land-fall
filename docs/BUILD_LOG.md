@@ -180,3 +180,12 @@ Written by Claude Code during `/build-core`.
 | Hand pointer | fixed | Tailwind 4 gives buttons the arrow; buttons, tabs, selects and labels now show the hand |
 | - Note | noted | Inside the loading screens, a job page that does not exist shows the not-found page with a 200 status (marked noindex by Next.js) |
 | Checks | pass | lint, typecheck, build clean; npm test 154 passed; Playwright 19 passed |
+
+## Link preview for LinkedIn and other shares
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Share picture | done | app/opengraph-image.tsx builds a 1200x630 card at build time: logo, "Freight's easier with friends.", a sealed-quotes card and "Join the tribe". Landing colours and the Bricolage Grotesque font (Open Font Licence, saved in src/assets/fonts) |
+| Share title and text | done | metadataBase https://www.cargotribe.com.au, og:title "CargoTribe: Freight's easier with friends", en_AU, large Twitter/X card |
+| Picture reachable signed out | fixed | /opengraph-image has no file extension, so the sign-in guard redirected it; the proxy matcher now skips it (browser test) |
+| Email (production settings, not code) | done | Supabase auth emails go through Resend from noreply@cargotribe.com.au on the verified domain (DNS: send, rsend CNAMEs, resend._domainkey, _dmarc); email limit 30 an hour; "Confirm email" on. Titan records untouched |
+| Checks | pass | lint, typecheck, build clean; npm test 154 passed; Playwright landing tests 2 passed against a production build |

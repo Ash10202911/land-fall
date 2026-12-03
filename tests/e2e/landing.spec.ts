@@ -1,6 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { expectNoHorizontalScroll, watchErrors } from "./support";
 
+test("a shared link shows the CargoTribe card: share tags are on the page and the picture loads signed out", async ({ page, request }) => {
+  await page.goto("/sign-in");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "CargoTribe: Freight's easier with friends");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toMatch(/^https:\/\/www\.cargotribe\.com\.au\/opengraph-image/);
+
+  // LinkedIn and others fetch the picture without signing in, so it must not redirect to /sign-in.
+  const res = await request.get(new URL(image!).pathname, { maxRedirects: 0 });
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/png");
+});
+
 test("the sign-in page is the CargoTribe landing page: sign-in up front, and the demos respond to taps", async ({ page }) => {
   const errors: string[] = [];
   watchErrors(page, errors, "visitor");

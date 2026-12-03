@@ -45,5 +45,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // The share picture (/opengraph-image) has no file extension, so it is named here: link previews
+  // on LinkedIn and elsewhere fetch it signed out, and must not be sent to /sign-in.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|opengraph-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

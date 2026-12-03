@@ -1,13 +1,16 @@
 import "server-only";
+import { BRAND } from "@/lib/brand";
 import { appUrl } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { parseLocale, type Locale } from "@/lib/i18n";
 import {
   planAwardEmails,
   planCancelEmails,
+  planNewCompanyEmail,
   planNewQuoteEmails,
   planQuestionAnsweredEmail,
   planQuestionAskedEmail,
+  planVerifiedEmails,
 } from "@/lib/notification-plan";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -221,5 +224,40 @@ export async function notifyQuestionAnswered(args: { jobId: string; questionId: 
     );
   } catch {
     console.error("[notifications] answer email failed");
+  }
+}
+
+/** A company finished sign-up: the CargoTribe team is told, so they can check and verify it. */
+export async function notifyNewCompany(args: {
+  company: { name: string; country: string; role: "agent" | "forwarder"; website: string };
+  ownerEmail: string | null;
+}): Promise<void> {
+  try {
+    await sendEmail(planNewCompanyEmail({ baseUrl: appUrl(), to: BRAND.supportEmail, ...args }));
+  } catch {
+    console.error("[notifications] new company email failed");
+  }
+}
+
+/** An admin verified a company: its members are told they can now award. */
+export async function notifyCompanyVerified(companyId: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    if (!admin) return;
+    const [{ data: company }, { data: members }] = await Promise.all([
+      admin.from("companies").select("name").eq("id", companyId).single(),
+      admin.from("profiles").select("email, language").eq("company_id", companyId),
+    ]);
+    if (!company) return;
+    const name = company.name as string;
+    const rows = (members ?? []) as { email: string | null; language: string | null }[];
+    const emails = planVerifiedEmails({
+      baseUrl: appUrl(),
+      companyName: name,
+      members: rows.flatMap((r) => (r.email ? [{ email: r.email, company: name, language: parseLocale(r.language) ?? undefined }] : [])),
+    });
+    await Promise.all(emails.map((m) => sendEmail(m)));
+  } catch {
+    console.error("[notifications] verified email failed");
   }
 }

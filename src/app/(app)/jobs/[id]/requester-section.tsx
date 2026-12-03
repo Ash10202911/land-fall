@@ -248,7 +248,7 @@ export async function RequesterSection({
           <p className="text-muted-foreground">
             {company.status === "suspended"
               ? t("Your company is suspended.")
-              : t("You can compare quotes now. An admin must verify your company before you can award.")}{" "}
+              : t("You can compare quotes now. We're checking your company, usually within one business day, and the award button appears once you're verified. We'll email you.")}{" "}
             <Link href="/profile" className="text-accent underline">
               {t("View your profile")}
             </Link>

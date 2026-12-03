@@ -189,3 +189,13 @@ Written by Claude Code during `/build-core`.
 | Picture reachable signed out | fixed | /opengraph-image has no file extension, so the sign-in guard redirected it; the proxy matcher now skips it (browser test) |
 | Email (production settings, not code) | done | Supabase auth emails go through Resend from noreply@cargotribe.com.au on the verified domain (DNS: send, rsend CNAMEs, resend._domainkey, _dmarc); email limit 30 an hour; "Confirm email" on. Titan records untouched |
 | Checks | pass | lint, typecheck, build clean; npm test 154 passed; Playwright landing tests 2 passed against a production build |
+
+## Tell new companies they are being checked
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Notice while unverified | done | Every app page shows "We're checking your company" for an active, Basic company: usually within one business day, what they can do now, and that awarding opens once verified. Hidden once verified or when suspended (journey test checks both) |
+| Clearer wording | done | Profile and the award box now say we check by hand, how long it takes, and that we email when done |
+| Email to support on sign-up | done | Onboarding emails BRAND.supportEmail with the company name, country, type, website and sign-up email, plus a link to /admin. Never blocks onboarding if the email fails |
+| Email when verified | done | Only a real change from Basic to Verified emails each member once, in their language; clicking Verify twice sends nothing twice (unit tests in verification-emails.test.ts) |
+| - Note | noted | These emails only send once RESEND_API_KEY and EMAIL_FROM are set in Vercel; until then they go to the server log like the other app notifications |
+| Checks | pass | lint, typecheck, build clean; npm test 157 passed. Playwright journey not run locally (an old dev server held the port); runs in CI |

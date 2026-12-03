@@ -39,7 +39,7 @@ export default async function ProfilePage() {
         {website ? <p className="text-sm text-muted-foreground">{website}</p> : null}
         {company.trust_level !== "verified" ? (
           <p className="text-sm">
-            {t("Get verified to award jobs. An admin reviews companies by hand. To start, email us at")}{" "}
+            {t("We check every new company by hand, using the website you gave us, usually within one business day. We'll email you when you're verified. Questions? Email")}{" "}
             <a href={`mailto:${BRAND.supportEmail}`} className="font-medium text-accent underline">
               {BRAND.supportEmail}
             </a>

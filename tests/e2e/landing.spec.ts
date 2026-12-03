@@ -5,7 +5,10 @@ test("a shared link shows the CargoTribe card: share tags are on the page and th
   await page.goto("/sign-in");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "CargoTribe: Freight's easier with friends");
   const image = await page.locator('meta[property="og:image"]').getAttribute("content");
-  expect(image).toMatch(/^https:\/\/www\.cargotribe\.com\.au\/opengraph-image/);
+  // A production build uses metadataBase (the real domain); `next dev` uses the address being served.
+  const origin = new URL(image!).origin;
+  expect(["https://www.cargotribe.com.au", new URL(page.url()).origin]).toContain(origin);
+  expect(new URL(image!).pathname).toBe("/opengraph-image");
 
   // LinkedIn and others fetch the picture without signing in, so it must not redirect to /sign-in.
   const res = await request.get(new URL(image!).pathname, { maxRedirects: 0 });

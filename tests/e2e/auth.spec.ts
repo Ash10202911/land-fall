@@ -141,7 +141,8 @@ test("a reset email leads to a new password, and the old way in is closed", asyn
   const verified = await fetch(link, { redirect: "manual" });
   const back = verified.headers.get("location") ?? "";
   expect(back, "Supabase should redirect back to the app").toContain("/auth/callback");
-  await page.goto(back.replace("http://localhost:3000", "http://localhost:3471"));
+  const callback = new URL(back);
+  await page.goto(callback.pathname + callback.search);
   await expect(page).toHaveURL(/\/reset-password/);
 
   await page.getByLabel("New password", { exact: true }).fill("a brand new password");

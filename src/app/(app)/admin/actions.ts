@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
+import { notifyCompanyVerified } from "@/lib/notifications";
 
 const schema = z.object({
   companyId: z.uuid(),
@@ -27,6 +28,11 @@ export async function updateCompany(formData: FormData): Promise<void> {
   if (Object.keys(patch).length === 0) return;
 
   const supabase = await createClient();
-  await supabase.from("companies").update(patch).eq("id", parsed.data.companyId);
+  const { data: before } = await supabase.from("companies").select("trust_level").eq("id", parsed.data.companyId).single();
+  const { error } = await supabase.from("companies").update(patch).eq("id", parsed.data.companyId);
+  // Only a real change from Basic to Verified emails the company, so clicking twice sends nothing twice.
+  if (!error && patch.trust_level === "verified" && before?.trust_level !== "verified") {
+    await notifyCompanyVerified(parsed.data.companyId);
+  }
   revalidatePath("/admin");
 }

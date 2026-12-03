@@ -130,6 +130,7 @@ test("agent posts, forwarders quote, admin verifies, agent awards, only winner s
   await expect(agent.page.getByText("Get verified to award")).toBeVisible();
   await expect(agent.page.getByRole("button", { name: /^Award to/ })).toHaveCount(0);
   await expect(agent.page.getByText("Unverified").first()).toBeVisible();
+  await expect(agent.page.getByText("We're checking your company", { exact: true })).toBeVisible();
   await agent.page.getByText("Show line items").first().click();
   expect(await expectNoHorizontalScroll(agent.page)).toBe(0);
 
@@ -153,6 +154,7 @@ test("agent posts, forwarders quote, admin verifies, agent awards, only winner s
   // ---- Agent awards the winner (two-step confirm)
   await agent.page.goto(jobUrl);
   await expect(agent.page.getByText("Get verified to award")).toHaveCount(0);
+  await expect(agent.page.getByText("We're checking your company", { exact: true })).toHaveCount(0);
   await agent.page.getByRole("button", { name: `Award to ${WINNER}` }).click();
   await agent.page.getByRole("button", { name: "Confirm award" }).click();
   await expect(agent.page.getByRole("heading", { name: "Contact details" })).toBeVisible();

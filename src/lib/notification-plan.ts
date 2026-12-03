@@ -165,3 +165,58 @@ export function planQuestionAnsweredEmail(args: {
     ].join("\n"),
   };
 }
+
+/**
+ * A new company finished sign-up: tells the CargoTribe team so they can check and verify it quickly.
+ * Goes to the support inbox, in English. The website is what the team checks.
+ */
+export function planNewCompanyEmail(args: {
+  baseUrl: string;
+  to: string;
+  company: { name: string; country: string; role: "agent" | "forwarder"; website: string };
+  ownerEmail: string | null;
+}): EmailMessage {
+  const { baseUrl, to, company, ownerEmail } = args;
+  const kind = company.role === "agent" ? "Freight agent" : "Freight forwarder";
+  return {
+    to,
+    subject: `New company to verify: ${company.name}`,
+    text: [
+      `${company.name} just joined CargoTribe and is waiting to be verified. Until then they can post and quote, but not award.`,
+      "",
+      `Company: ${company.name}`,
+      `Country: ${company.country}`,
+      `Type: ${kind}`,
+      `Website: ${company.website}`,
+      ...(ownerEmail ? [`Signed up as: ${ownerEmail}`] : []),
+      "",
+      `Check the website, then verify them here: ${baseUrl.replace(/\/$/, "")}/admin`,
+    ].join("\n"),
+  };
+}
+
+/** An admin verified a company: everyone in it is told they can now award. Duplicates are removed. */
+export function planVerifiedEmails(args: { baseUrl: string; companyName: string; members: Person[] }): EmailMessage[] {
+  const { baseUrl, companyName, members } = args;
+  const seen = new Set<string>();
+  const emails: EmailMessage[] = [];
+  for (const m of members) {
+    const key = m.email.toLowerCase();
+    if (!m.email || seen.has(key)) continue;
+    seen.add(key);
+    const t = translatorFor(m.language ?? "en");
+    emails.push({
+      to: m.email,
+      locale: t.locale,
+      subject: t("{company} is verified on CargoTribe", { company: companyName }),
+      text: [
+        t("Good news: we have checked {company} and it is now verified.", { company: companyName }),
+        "",
+        t("You can now award jobs, and your quotes show a Verified badge instead of Unverified."),
+        "",
+        `${t("Open CargoTribe")}: ${baseUrl.replace(/\/$/, "")}/jobs`,
+      ].join("\n"),
+    });
+  }
+  return emails;
+}

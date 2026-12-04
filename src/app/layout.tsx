@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   // What LinkedIn, WhatsApp, Slack and others show for a shared link. The picture is app/opengraph-image.tsx.
   openGraph: {
     type: "website",
+    // One address for every share. Without it Facebook treats "/" (which redirects) and "/sign-in" as
+    // different pages. App pages are private, so a shared app link should show the home card anyway.
+    url: "/",
     siteName: BRAND.name,
     locale: "en_AU",
     title: SHARE_TITLE,

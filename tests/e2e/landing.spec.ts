@@ -16,6 +16,14 @@ test("a shared link shows the CargoTribe card: share tags are on the page and th
   expect(res.headers()["content-type"]).toBe("image/png");
 });
 
+test("the landing-page videos load for a signed-out visitor, not a redirect to sign-in", async ({ request }) => {
+  for (const name of ["video-post", "video-compare", "video-quote"]) {
+    const res = await request.get(`/marketing/${name}.webm`, { maxRedirects: 0 });
+    expect(res.status(), name).toBe(200);
+    expect(res.headers()["content-type"], name).toBe("video/webm");
+  }
+});
+
 test("the sign-in page is the CargoTribe landing page: sign-in up front, and the demos respond to taps", async ({ page }) => {
   const errors: string[] = [];
   watchErrors(page, errors, "visitor");

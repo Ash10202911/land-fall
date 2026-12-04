@@ -46,6 +46,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // The share picture (/opengraph-image) has no file extension, so it is named here: link previews
-  // on LinkedIn and elsewhere fetch it signed out, and must not be sent to /sign-in.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|opengraph-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // on LinkedIn and elsewhere fetch it signed out, and must not be sent to /sign-in. The landing-page
+  // videos are public files too, so signed-out visitors (the ones the landing page is for) can play them.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icons/|marketing/|opengraph-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webm|mp4)$).*)",
+  ],
 };

@@ -39,6 +39,10 @@ test("a company creates an account with a password, sets up, signs out, and sign
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Enter your mobile number")).toBeVisible();
   await expect(page).toHaveURL(/\/onboarding/);
+  // Everything else typed is still there, so only the mobile needs adding.
+  await expect(page.getByLabel("Your name")).toHaveValue("Pat Password");
+  await expect(page.getByLabel("Company website")).toHaveValue("pw-freight.example.com");
+  await expect(page.getByLabel("Your company is a")).toHaveValue("forwarder");
   await page.getByLabel("Mobile").fill("+61 412 345 678");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/jobs$/);

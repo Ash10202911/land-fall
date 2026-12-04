@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form";
 import { completeOnboarding } from "./actions";
@@ -11,8 +11,15 @@ export function OnboardingForm({ defaultCompanyName = "" }: { defaultCompanyName
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(completeOnboarding, {});
   const e = state.errors ?? {};
+  // Submit by hand rather than with <form action>: React clears a form after its action runs, so one
+  // missing field (say the mobile) would wipe everything else the person had typed.
+  function submit(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    const data = new FormData(ev.currentTarget);
+    startTransition(() => action(data));
+  }
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={submit} className="space-y-4" noValidate>
       <Field label={t("Your name")} htmlFor="fullName" error={e.fullName}>
         <Input id="fullName" name="fullName" autoComplete="name" aria-invalid={Boolean(e.fullName)} required />
       </Field>

@@ -9,6 +9,10 @@ test("a shared link shows the CargoTribe card: share tags are on the page and th
   const origin = new URL(image!).origin;
   expect(["https://www.cargotribe.com.au", new URL(page.url()).origin]).toContain(origin);
   expect(new URL(image!).pathname).toBe("/opengraph-image");
+  // Facebook groups shares by og:url, so every page points at the one home address.
+  const shareUrl = await page.locator('meta[property="og:url"]').getAttribute("content");
+  expect(["https://www.cargotribe.com.au", new URL(page.url()).origin]).toContain(new URL(shareUrl!).origin);
+  expect(new URL(shareUrl!).pathname).toBe("/");
 
   // LinkedIn and others fetch the picture without signing in, so it must not redirect to /sign-in.
   const res = await request.get(new URL(image!).pathname, { maxRedirects: 0 });

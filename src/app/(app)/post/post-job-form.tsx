@@ -8,6 +8,10 @@ import { PortPicker, type Port } from "@/components/port-picker";
 import { ScopeStrip } from "@/components/scope-strip";
 import { CONTAINER_TYPES, INCOTERMS } from "@/lib/domain";
 import {
+  AIRLINES,
+  LINE_NOT_KNOWN,
+  SELLER_BOOKS_CARRIAGE,
+  SHIPPING_LINES,
   REPEAT_FREQUENCIES,
   REPEAT_LABELS,
   UNLOAD_LABELS,
@@ -41,6 +45,10 @@ export type JobDefaults = {
   unloadType: string | null;
   repeatFrequency: string;
   repeatVolume: string | null;
+  shippingLine: string | null;
+  overDimension: boolean;
+  dimensions: string | null;
+  pieces: number | null;
 };
 
 type Mode = "FCL" | "LCL" | "Air";
@@ -57,7 +65,8 @@ const CLOSE_OPTIONS = [
 
 /** Sensible destination services for each Incoterm; the requester can change them on the strip. */
 function servicesFor(incoterm: string): Services {
-  if (incoterm === "DDP") return { destination_charges: false, customs_clearance: false, delivery: false };
+  // DDP: the seller pays everything to the door, so all three destination legs need a price.
+  if (incoterm === "DDP") return { destination_charges: true, customs_clearance: true, delivery: true };
   if (incoterm === "DAP" || incoterm === "DPU") return { destination_charges: false, customs_clearance: true, delivery: false };
   return { destination_charges: true, customs_clearance: true, delivery: false };
 }
@@ -154,6 +163,10 @@ export function PostJobForm({
   const [repeat, setRepeat] = useState<string>(defaults?.repeatFrequency ?? "one_off");
   const [direction, setDirection] = useState<"import" | "export">(defaults?.direction ?? "import");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [line, setLine] = useState<string>(defaults?.shippingLine ?? "");
+  const [overDim, setOverDim] = useState<boolean>(defaults?.overDimension ?? false);
+  // Held in state because the box moves between the cargo and delivery cards when the mode changes.
+  const [weight, setWeight] = useState<string>(defaults?.weightKg != null ? String(defaults.weightKg) : "");
 
   const hiddenErrors = ["deadlineDate", "deadlineTime", "notes", "repeatVolume", "closeIn"].some((k) => e[k]);
   const showMore = moreOpen || hiddenErrors;
@@ -263,10 +276,13 @@ export function PostJobForm({
         ) : (
           <div className="grid grid-cols-2 gap-3">
             <Field label={t("Weight (kg)")} htmlFor="weightKg" error={e.weightKg}>
-              <Input id="weightKg" name="weightKg" type="number" inputMode="decimal" step="any" min={0} defaultValue={defaults?.weightKg ?? undefined} aria-invalid={Boolean(e.weightKg)} />
+              <Input id="weightKg" name="weightKg" type="number" inputMode="decimal" step="any" min={0} value={weight} onChange={(ev) => setWeight(ev.target.value)} aria-invalid={Boolean(e.weightKg)} />
             </Field>
             <Field label={t("Volume (cbm)")} htmlFor="volumeCbm" error={e.volumeCbm}>
               <Input id="volumeCbm" name="volumeCbm" type="number" inputMode="decimal" step="any" min={0} defaultValue={defaults?.volumeCbm ?? undefined} aria-invalid={Boolean(e.volumeCbm)} />
+            </Field>
+            <Field label={t("Pieces or pallets (optional)")} htmlFor="pieces" error={e.pieces}>
+              <Input id="pieces" name="pieces" type="number" inputMode="numeric" min={1} step={1} defaultValue={defaults?.pieces ?? undefined} aria-invalid={Boolean(e.pieces)} />
             </Field>
           </div>
         )}
@@ -277,6 +293,33 @@ export function PostJobForm({
           <FlagToggle name="flagDg" label={t("Dangerous goods")} defaultChecked={defaults?.flagDg} />
           <FlagToggle name="flagReefer" label={t("Reefer")} defaultChecked={defaults?.flagReefer} />
           <FlagToggle name="flagBmsb" label={t("BMSB risk")} defaultChecked={defaults?.flagBmsb} />
+          <Chip on={overDim} onClick={() => setOverDim((o) => !o)}>{t("Over-dimension")}</Chip>
+        </div>
+        {overDim ? (
+          <>
+            <input type="hidden" name="overDimension" value="on" />
+            <Field label={t("Size of the large pieces")} htmlFor="dimensions" error={e.dimensions} hint={t("Length x width x height, and the weight of the heaviest piece.")}>
+              <Input id="dimensions" name="dimensions" defaultValue={defaults?.dimensions ?? undefined} placeholder="320 x 240 x 260 cm, 1,800 kg" aria-invalid={Boolean(e.dimensions)} />
+            </Field>
+          </>
+        ) : null}
+        <div className="space-y-1.5">
+          <Field
+            label={air ? t("Airline (if known)") : t("Shipping line")}
+            htmlFor="shippingLine"
+            error={e.shippingLine}
+            hint={SELLER_BOOKS_CARRIAGE.has(incoterm) ? t("The seller has booked the carriage. Terminal charges depend on who carries it.") : t("Optional. Terminal charges depend on who carries it.")}
+          >
+            <Input id="shippingLine" name="shippingLine" list="carriers" value={line} onChange={(ev) => setLine(ev.target.value)} aria-invalid={Boolean(e.shippingLine)} />
+          </Field>
+          <datalist id="carriers">
+            {(air ? AIRLINES : SHIPPING_LINES).map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+          <Chip on={line === LINE_NOT_KNOWN} onClick={() => setLine((l) => (l === LINE_NOT_KNOWN ? "" : LINE_NOT_KNOWN))}>
+            {t("Not known yet")}
+          </Chip>
         </div>
       </Card>
 
@@ -336,6 +379,11 @@ export function PostJobForm({
               </p>
             ) : null}
           </div>
+          {mode === "FCL" ? (
+            <Field label={t("Total cargo weight (kg)")} htmlFor="weightKg" error={e.weightKg} hint={t("All containers together. It decides the truck and any overweight surcharge.")}>
+              <Input id="weightKg" name="weightKg" type="number" inputMode="decimal" step="any" min={0} value={weight} onChange={(ev) => setWeight(ev.target.value)} aria-invalid={Boolean(e.weightKg)} />
+            </Field>
+          ) : null}
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
             {t("The suburb shows on the board. We ask for the street address only when you award, and share it with the winner alone.")}

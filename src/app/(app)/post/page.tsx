@@ -22,7 +22,7 @@ export default async function PostPage({ searchParams }: { searchParams: Promise
   const { data: last } = await supabase
     .from("jobs")
     .select(
-      "direction, incoterm, mode, origin_port_id, destination_port_id, container_type, container_qty, weight_kg, volume_cbm, cargo_description, services, flag_dg, flag_reefer, flag_bmsb, notes, delivery_suburb, delivery_postcode, unload_type, repeat_frequency, repeat_volume",
+      "direction, incoterm, mode, origin_port_id, destination_port_id, container_type, container_qty, weight_kg, volume_cbm, cargo_description, services, flag_dg, flag_reefer, flag_bmsb, notes, delivery_suburb, delivery_postcode, unload_type, repeat_frequency, repeat_volume, shipping_line, over_dimension, dimensions, pieces",
     )
     .eq("company_id", me.company.id)
     .order("created_at", { ascending: false })
@@ -52,6 +52,10 @@ export default async function PostPage({ searchParams }: { searchParams: Promise
           unloadType: last.unload_type,
           repeatFrequency: last.repeat_frequency ?? "one_off",
           repeatVolume: last.repeat_volume,
+          shippingLine: last.shipping_line,
+          overDimension: last.over_dimension,
+          dimensions: last.dimensions,
+          pieces: last.pieces,
         }
       : undefined;
 

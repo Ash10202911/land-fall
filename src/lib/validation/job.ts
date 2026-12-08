@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CONTAINER_TYPES, DIRECTIONS, INCOTERMS, MODES, SERVICES } from "@/lib/domain";
-import { REPEAT_FREQUENCIES, UNLOAD_TYPES } from "@/lib/scope";
+import { REPEAT_FREQUENCIES, SELLER_BOOKS_CARRIAGE, UNLOAD_TYPES } from "@/lib/scope";
 
 /** Quote window presets in hours, or a custom date and time. */
 export const CLOSE_IN = ["24", "48", "72", "168", "custom"] as const;
@@ -67,12 +67,32 @@ export const jobSchema = z
       z.string().trim().max(120, "Expected volume must be 120 characters or fewer").optional(),
     ),
     requiredBy: z.preprocess(emptyToUndefined, z.string().regex(DATE, "Enter a valid needed-by date").optional()),
+    shippingLine: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().min(2, "Enter the shipping line").max(60, "Shipping line must be 60 characters or fewer").optional(),
+    ),
+    overDimension: z.boolean().default(false),
+    dimensions: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().min(3, "Enter length x width x height").max(200, "Dimensions must be 200 characters or fewer").optional(),
+    ),
+    pieces: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int("Pieces must be a whole number").min(1, "Pieces must be at least 1").max(100_000).optional(),
+    ),
   })
   .superRefine((v, ctx) => {
     if (v.services.includes("delivery")) {
       if (!v.deliverySuburb) ctx.addIssue({ code: "custom", path: ["deliverySuburb"], message: "Enter the delivery suburb" });
       if (!v.deliveryPostcode) ctx.addIssue({ code: "custom", path: ["deliveryPostcode"], message: "Enter a 4-digit postcode" });
       if (!v.unloadType) ctx.addIssue({ code: "custom", path: ["unloadType"], message: "Choose how it will be unloaded" });
+      if (!v.weightKg) ctx.addIssue({ code: "custom", path: ["weightKg"], message: "Enter the total weight in kg" });
+    }
+    if (v.mode === "FCL" && SELLER_BOOKS_CARRIAGE.has(v.incoterm) && !v.shippingLine) {
+      ctx.addIssue({ code: "custom", path: ["shippingLine"], message: "Enter the shipping line, or choose Not known yet" });
+    }
+    if (v.overDimension && !v.dimensions) {
+      ctx.addIssue({ code: "custom", path: ["dimensions"], message: "Enter the size of the over-dimension cargo" });
     }
     if (v.requiredBy && v.requiredBy < v.readyDate) {
       ctx.addIssue({ code: "custom", path: ["requiredBy"], message: "The needed-by date must be on or after the ready date" });

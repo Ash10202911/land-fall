@@ -61,17 +61,17 @@ describe("checkJobDates", () => {
 describe("v2 job fields", () => {
   const delivery = { ...base, services: ["delivery"] };
 
-  it("requires suburb, postcode and unload type when delivery is ticked", () => {
+  it("requires suburb, postcode, unload type and total weight when delivery is ticked", () => {
     const r = jobSchema.safeParse(delivery);
     expect(r.success).toBe(false);
     const paths = r.success ? [] : r.error.issues.map((i) => i.path[0]);
-    expect(paths).toEqual(expect.arrayContaining(["deliverySuburb", "deliveryPostcode", "unloadType"]));
-    const ok = jobSchema.safeParse({ ...delivery, deliverySuburb: "Wetherill Park NSW", deliveryPostcode: "2164", unloadType: "side_loader" });
+    expect(paths).toEqual(expect.arrayContaining(["deliverySuburb", "deliveryPostcode", "unloadType", "weightKg"]));
+    const ok = jobSchema.safeParse({ ...delivery, deliverySuburb: "Wetherill Park NSW", deliveryPostcode: "2164", unloadType: "side_loader", weightKg: "18000" });
     expect(ok.success).toBe(true);
   });
 
   it("rejects a bad postcode, an unknown unload type and a needed-by date before the ready date", () => {
-    const good = { ...delivery, deliverySuburb: "Wetherill Park NSW", deliveryPostcode: "2164", unloadType: "side_loader" };
+    const good = { ...delivery, deliverySuburb: "Wetherill Park NSW", deliveryPostcode: "2164", unloadType: "side_loader", weightKg: "18000" };
     expect(jobSchema.safeParse({ ...good, deliveryPostcode: "216" }).success).toBe(false);
     expect(jobSchema.safeParse({ ...good, unloadType: "crane" }).success).toBe(false);
     expect(jobSchema.safeParse({ ...good, requiredBy: "2026-06-30" }).success).toBe(false);
@@ -90,5 +90,30 @@ describe("v2 job fields", () => {
     expect(jobSchema.safeParse({ ...noDate, closeIn: "custom" }).success).toBe(false);
     expect(jobSchema.safeParse({ ...noDate, closeIn: "72" }).success).toBe(true);
     expect(jobSchema.safeParse({ ...noDate, closeIn: "5" }).success).toBe(false);
+  });
+});
+
+describe("quote details", () => {
+  const paths = (input: unknown) => {
+    const r = jobSchema.safeParse(input);
+    return r.success ? [] : r.error.issues.map((i) => i.path[0]);
+  };
+
+  it("asks for the shipping line on a container the seller has booked", () => {
+    expect(paths({ ...base, incoterm: "CIF" })).toContain("shippingLine");
+    expect(paths({ ...base, incoterm: "CFR" })).toContain("shippingLine");
+    expect(jobSchema.safeParse({ ...base, incoterm: "CIF", shippingLine: "Maersk" }).success).toBe(true);
+    expect(jobSchema.safeParse({ ...base, incoterm: "CIF", shippingLine: "Not known yet" }).success).toBe(true);
+    expect(jobSchema.safeParse({ ...base, incoterm: "FOB" }).success).toBe(true);
+  });
+
+  it("needs the size of over-dimension cargo", () => {
+    expect(paths({ ...base, overDimension: true })).toContain("dimensions");
+    expect(jobSchema.safeParse({ ...base, overDimension: true, dimensions: "320 x 240 x 260 cm" }).success).toBe(true);
+  });
+
+  it("takes pieces as a whole number", () => {
+    expect(paths({ ...base, pieces: "1.5" })).toContain("pieces");
+    expect(jobSchema.safeParse({ ...base, pieces: "12" }).success).toBe(true);
   });
 });

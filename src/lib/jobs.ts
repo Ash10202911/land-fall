@@ -32,6 +32,10 @@ export type JobRow = {
   repeat_volume: string | null;
   required_by: string | null;
   extensions: number;
+  shipping_line: string | null;
+  over_dimension: boolean;
+  dimensions: string | null;
+  pieces: number | null;
   origin: PortRef;
   destination: PortRef;
   company: { id: string; name: string; country: string; trust_level: "basic" | "verified" } | null;
@@ -43,6 +47,7 @@ export const JOB_SELECT = `
   weight_kg, volume_cbm, cargo_description, ready_date, services, flag_dg, flag_reefer,
   flag_bmsb, deadline_at, notes, status, awarded_quote_id, created_at,
   delivery_suburb, delivery_postcode, unload_type, repeat_frequency, repeat_volume, required_by, extensions,
+  shipping_line, over_dimension, dimensions, pieces,
   origin:ports!origin_port_id(code, name, country),
   destination:ports!destination_port_id(code, name, country),
   company:companies(id, name, country, trust_level)

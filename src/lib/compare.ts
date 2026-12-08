@@ -1,11 +1,14 @@
 import { msg } from "@/lib/i18n";
 import { totalsByCurrency } from "@/lib/domain";
+import { scopeFor } from "@/lib/scope";
 
-/** What a quote line covers. "other" is anything that is not one of the three destination legs. */
-export const QUOTE_CATEGORIES = ["destination", "customs", "delivery", "other"] as const;
+/** What a quote line covers: one of the five legs of a job, or "other". */
+export const QUOTE_CATEGORIES = ["pickup", "freight", "destination", "customs", "delivery", "other"] as const;
 export type QuoteCategory = (typeof QUOTE_CATEGORIES)[number];
 
 export const QUOTE_CATEGORY_LABELS: Record<QuoteCategory, string> = {
+  pickup: msg("Pickup and origin"),
+  freight: msg("Freight"),
   destination: msg("Destination port"),
   customs: msg("Customs"),
   delivery: msg("Delivery"),
@@ -16,17 +19,13 @@ export function parseCategory(value: unknown): QuoteCategory {
   return (QUOTE_CATEGORIES as readonly string[]).includes(value as string) ? (value as QuoteCategory) : "other";
 }
 
-const SERVICE_CATEGORY: Record<string, QuoteCategory> = {
-  destination_charges: "destination",
-  customs_clearance: "customs",
-  delivery: "delivery",
-};
-
-/** The destination legs the requester asked to have priced, from the services they ticked. */
-export function requiredCategories(services: readonly string[]): QuoteCategory[] {
-  return (["destination", "customs", "delivery"] as const).filter((c) =>
-    services.some((s) => SERVICE_CATEGORY[s] === c),
-  );
+/**
+ * The legs the requester asked to have priced: pickup and freight follow the Incoterm, the destination
+ * legs come from the services they ticked.
+ */
+export function requiredCategories(services: readonly string[], incoterm = ""): QuoteCategory[] {
+  const on = new Set(scopeFor(incoterm, services).legs.filter((l) => l.on).map((l) => l.key));
+  return (["pickup", "freight", "destination", "customs", "delivery"] as const).filter((c) => on.has(c));
 }
 
 type Line = { category?: string | null; amount_minor: number | string | bigint; currency: string };

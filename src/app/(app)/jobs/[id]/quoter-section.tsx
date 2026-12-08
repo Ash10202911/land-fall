@@ -10,6 +10,7 @@ import { QUOTE_SELECT, normaliseQuote } from "@/lib/quotes";
 import { MyQuote } from "./my-quote";
 import { QuoteForm, type LineDraft } from "./quote-form";
 import { parseCategory } from "@/lib/compare";
+import { standardChargesFor } from "@/lib/charges";
 import { getT } from "@/lib/i18n/server";
 
 function addDays(days: number) {
@@ -141,6 +142,7 @@ export async function QuoterSection({
         initialValidUntil={validUntil}
         initialNotes={mine?.notes ?? ""}
         minDate={addDays(0)}
+        standardCharges={standardChargesFor(job).map(({ name, category }) => ({ name, category }))}
       />
     </Card>
   );

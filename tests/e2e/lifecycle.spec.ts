@@ -20,6 +20,8 @@ test("requester repeats a job, edits it, extends the deadline and cancels it", a
   const cargo = `E2E lifecycle ${Date.now()}`;
   await page.locator("#cargoDescription").fill(cargo);
   await page.locator("#readyDate").fill(isoDate(10));
+  // The seeded job was delivered without a total weight, which a delivery request now needs.
+  await page.locator("#weightKg").fill("18000");
   await page.getByRole("button", { name: /Defaults/ }).click();
   await page.getByRole("button", { name: "Pick a date" }).click();
   await page.locator("#deadlineDate").fill(isoDate(3));

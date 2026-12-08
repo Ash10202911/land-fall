@@ -43,9 +43,21 @@ export const UNLOAD_LABELS: Record<(typeof UNLOAD_TYPES)[number], string> = {
   forklift: msg("Forklift on site"),
   tailgate: msg("Tailgate truck"),
   side_loader: msg("Side-loader"),
-  dock: msg("Dock"),
+  dock: msg("Loading dock"),
   customer_unpacks: msg("We unpack"),
 };
+
+/** Incoterms where the seller books the main carriage, so the requester should know which line carries it. */
+export const SELLER_BOOKS_CARRIAGE = new Set(["CFR", "CIF", "CPT", "CIP"]);
+export const LINE_NOT_KNOWN = "Not known yet";
+
+export const SHIPPING_LINES = ["ANL", "CMA CGM", "COSCO", "Evergreen", "Hapag-Lloyd", "HMM", "Maersk", "MSC", "ONE", "OOCL", "PIL", "Yang Ming", "ZIM"] as const;
+export const AIRLINES = ["Air China", "Air New Zealand", "Cathay Cargo", "China Eastern", "China Southern", "Emirates", "Qantas Freight", "Qatar Airways", "Singapore Airlines"] as const;
+
+/** Air freight is charged on the greater of actual weight and volume weight (1 cbm = 167 kg). */
+export function chargeableKg(weightKg: number, volumeCbm: number): number {
+  return Math.ceil(Math.max(weightKg, volumeCbm * 167));
+}
 
 export const REPEAT_FREQUENCIES = ["one_off", "weekly", "monthly", "quarterly"] as const;
 export const REPEAT_LABELS: Record<(typeof REPEAT_FREQUENCIES)[number], string> = {

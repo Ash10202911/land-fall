@@ -9,7 +9,7 @@ import { JOB_SELECT, cargoSummary, normaliseJob, portLabel } from "@/lib/jobs";
 import { QuoterSection } from "./quoter-section";
 import { RequesterSection } from "./requester-section";
 import { ScopeStrip } from "@/components/scope-strip";
-import { REPEAT_LABELS, UNLOAD_LABELS, scopeFor } from "@/lib/scope";
+import { LINE_NOT_KNOWN, REPEAT_LABELS, UNLOAD_LABELS, chargeableKg, scopeFor } from "@/lib/scope";
 import { AwardContacts } from "./contacts";
 import { QuestionsSection } from "./questions-section";
 import { CONTAINER_LABELS, SERVICE_LABELS, formatDate, formatDateTime, isJobClosed } from "@/lib/domain";
@@ -125,6 +125,17 @@ export default async function JobDetailPage({
             {cargoSummary(job)}
             {job.mode === "FCL" && job.container_type ? ` (${t(CONTAINER_LABELS[job.container_type])})` : ""}
           </Row>
+          {job.mode !== "FCL" && job.pieces ? <Row label={t("Pieces or pallets")}>{job.pieces}</Row> : null}
+          {job.mode === "Air" && job.weight_kg && job.volume_cbm ? (
+            <Row label={t("Chargeable weight")}>{chargeableKg(Number(job.weight_kg), Number(job.volume_cbm))} kg</Row>
+          ) : null}
+          {job.mode === "FCL" && job.weight_kg ? <Row label={t("Total weight")}>{Number(job.weight_kg)} kg</Row> : null}
+          {job.over_dimension ? <Row label={t("Over-dimension")}>{job.dimensions}</Row> : null}
+          {job.shipping_line ? (
+            <Row label={job.mode === "Air" ? t("Airline") : t("Shipping line")}>
+              {job.shipping_line === LINE_NOT_KNOWN ? t("Not known yet") : job.shipping_line}
+            </Row>
+          ) : null}
           <Row label={t("Cargo ready")}>{formatDate(job.ready_date)}</Row>
           <Row label={t("Needed by")}>{job.required_by ? formatDate(job.required_by) : t("Flexible")}</Row>
           <Row label={t("Quotes due")}>{formatDateTime(job.deadline_at)}</Row>

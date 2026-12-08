@@ -37,6 +37,10 @@ function readForm(formData: FormData) {
     repeatFrequency: formData.get("repeatFrequency") ?? undefined,
     repeatVolume: formData.get("repeatVolume") ?? undefined,
     requiredBy: formData.get("requiredBy") ?? undefined,
+    shippingLine: formData.get("shippingLine") ?? undefined,
+    overDimension: formData.get("overDimension") === "on",
+    dimensions: formData.get("dimensions") ?? undefined,
+    pieces: formData.get("pieces") ?? undefined,
   };
 }
 
@@ -75,7 +79,8 @@ export async function postJob(_prev: JobFormState, formData: FormData): Promise<
       destination_port_id: v.destinationPortId,
       container_type: isFcl ? v.containerType : null,
       container_qty: isFcl ? v.containerQty : null,
-      weight_kg: isFcl ? null : v.weightKg,
+      // Containers only need a total weight when we are asked to deliver them.
+      weight_kg: isFcl && !delivery ? null : (v.weightKg ?? null),
       volume_cbm: isFcl ? null : v.volumeCbm,
       cargo_description: v.cargoDescription,
       ready_date: v.readyDate,
@@ -91,6 +96,10 @@ export async function postJob(_prev: JobFormState, formData: FormData): Promise<
       repeat_frequency: v.repeatFrequency,
       repeat_volume: regular ? (v.repeatVolume ?? null) : null,
       required_by: v.requiredBy ?? null,
+      shipping_line: v.shippingLine ?? null,
+      over_dimension: v.overDimension,
+      dimensions: v.dimensions ?? null,
+      pieces: isFcl ? null : (v.pieces ?? null),
     })
     .select("id")
     .single();

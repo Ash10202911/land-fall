@@ -52,12 +52,12 @@ describe("quote line categories", () => {
   it("rejects an unknown category on submit and on edit", async () => {
     const jobId = await makeJob(requester);
     const bad = await quoter.client.rpc("submit_quote", {
-      p_job_id: jobId, p_valid_until: dateInDays(14), p_notes: null, p_lines: [{ ...line(), category: "freight" }],
+      p_job_id: jobId, p_valid_until: dateInDays(14), p_notes: null, p_lines: [{ ...line(), category: "insurance" }],
     });
     expect(bad.error).not.toBeNull();
     const id = await mustSubmitQuote(quoter, jobId);
     const edit = await quoter.client.rpc("update_quote", {
-      p_quote_id: id, p_valid_until: dateInDays(14), p_notes: null, p_lines: [{ ...line(), category: "freight" }],
+      p_quote_id: id, p_valid_until: dateInDays(14), p_notes: null, p_lines: [{ ...line(), category: "insurance" }],
     });
     expect(edit.error).not.toBeNull();
   });

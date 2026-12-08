@@ -22,6 +22,7 @@ export function QuoteForm({
   initialValidUntil,
   initialNotes,
   minDate,
+  standardCharges = [],
 }: {
   jobId: string;
   quoteId?: string;
@@ -29,6 +30,7 @@ export function QuoteForm({
   initialValidUntil: string;
   initialNotes?: string;
   minDate: string;
+  standardCharges?: { name: string; category: QuoteCategory }[];
 }) {
   const t = useT();
   const bound = quoteId
@@ -60,6 +62,17 @@ export function QuoteForm({
     );
   }
 
+  // A tapped charge fills the first empty line, otherwise adds one. The forwarder still types the amount.
+  function addStandard(name: string, category: QuoteCategory) {
+    setLines((prev) => {
+      const empty = prev.findIndex((l) => !l.chargeName.trim() && !l.amount.trim());
+      const line = { ...blankLine(), currency: prev[prev.length - 1]?.currency ?? "AUD", chargeName: name, category };
+      if (empty >= 0) return prev.map((l, i) => (i === empty ? line : l));
+      return prev.length < 20 ? [...prev, line] : prev;
+    });
+  }
+  const unused = standardCharges.filter((c) => !lines.some((l) => l.category === c.category && l.chargeName === c.name));
+
   return (
     <form
       noValidate
@@ -71,6 +84,32 @@ export function QuoteForm({
         startTransition(() => action(data));
       }}
     >
+      {standardCharges.length > 0 ? (
+        <details className="rounded-xl border border-border p-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{t("Add standard charges for this job")}</summary>
+          <div className="mt-2 space-y-3">
+            {QUOTE_CATEGORIES.filter((c) => unused.some((u) => u.category === c)).map((c) => (
+              <div key={c} role="group" aria-label={t(QUOTE_CATEGORY_LABELS[c])}>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(QUOTE_CATEGORY_LABELS[c])}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {unused.filter((u) => u.category === c).map((u) => (
+                    <button
+                      key={u.name}
+                      type="button"
+                      disabled={lines.length >= 20}
+                      onClick={() => addStandard(u.name, u.category)}
+                      className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-input bg-card px-3 text-left text-sm hover:border-sea disabled:opacity-50"
+                    >
+                      <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      {t(u.name)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : null}
       <ul className="space-y-3">
         {lines.map((line, i) => (
           <li key={i} className="space-y-3 rounded-xl border border-border p-3">

@@ -219,3 +219,15 @@ Written by Claude Code during `/build-core`.
 | Links on our own domain | done | Buttons go to https://www.cargotribe.com.au/auth/callback with token_hash (verifyOtp) instead of a supabase.co link. Same domain as the sender, and the link works in any browser, so opening it in the Gmail app no longer fails |
 | - Note | noted | Local Supabase still uses its default templates (the e2e reset test reads the default /verify link from Mailpit) |
 | - Later | todo | Once mail lands in the inbox for a few weeks, move DMARC to p=quarantine |
+
+## Quote details: shipping line, delivery, air and charge coverage
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Shipping line / airline | done | Asked on the post form; required (or "Not known yet") for FCL on CFR, CIF, CPT and CIP, where the seller books the carrier and the destination THC depends on the line |
+| Delivery details | done | Total weight required when delivery is asked for; side-loader or loading dock; over-dimension flag with sizes (enforced by a database constraint) |
+| Air freight | done | Pieces, chargeable weight (1 cbm = 167 kg) and air-specific standard charges |
+| Quote coverage | done | Quote lines can now be tagged pickup or freight, so EXW, FCA, FAS and FOB quotes are checked for those legs. DDP now starts with all destination services on |
+| Standard charges | done | Forwarders add charges with one tap, filtered by Incoterm, mode and cargo flags (src/lib/charges.ts, charges.test.ts). The list needs the founder's review |
+| - Note | noted | Rate cards still cover destination, customs and delivery only; the Edit job form and lane-alert emails do not show the new fields |
+| - Open question | noted | DAP and DPU still start with customs clearance only |
+| Checks | pass | lint, typecheck, build clean; npm test 166, test:rls 122, e2e 22 passed |

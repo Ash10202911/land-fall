@@ -195,7 +195,7 @@ export async function RequesterSection({
   const canAward = open && verifiedActive;
   const closedForQuotes = isJobClosed(job);
 
-  const required = requiredCategories(job.services);
+  const required = requiredCategories(job.services, job.incoterm);
   const analyses = new Map(quotes.map((q) => [q.id, analyseQuote(q, required, job.ready_date)]));
   const sentAnalyses = quotes.filter((q) => q.status === "sent").map((q) => analyses.get(q.id)!);
   const lowest = open ? lowestCompleteIds(sentAnalyses) : new Set<string>();

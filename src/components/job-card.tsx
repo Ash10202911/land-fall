@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Box, Bug, Flame, MapPin, Repeat, Snowflake } from "lucide-react";
+import { ArrowRight, BadgeCheck, Box, Bug, Flame, MapPin, Repeat, Ruler, Snowflake } from "lucide-react";
 import { Badge } from "@/components/ui/card";
 import { ScopeStrip } from "@/components/scope-strip";
 import { formatDate, isJobClosed } from "@/lib/domain";
@@ -14,9 +14,9 @@ import { msg } from "@/lib/i18n";
 
 export type Band = "none" | "few" | "busy";
 
-export function JobFlags({ job }: { job: Pick<JobRow, "flag_dg" | "flag_reefer" | "flag_bmsb"> }) {
+export function JobFlags({ job }: { job: Pick<JobRow, "flag_dg" | "flag_reefer" | "flag_bmsb" | "over_dimension"> }) {
   const t = useT();
-  if (!job.flag_dg && !job.flag_reefer && !job.flag_bmsb) return null;
+  if (!job.flag_dg && !job.flag_reefer && !job.flag_bmsb && !job.over_dimension) return null;
   const chip = "inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold";
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -36,6 +36,12 @@ export function JobFlags({ job }: { job: Pick<JobRow, "flag_dg" | "flag_reefer" 
         <span className={cn(chip, "bg-amber-100 text-amber-900")}>
           <Bug className="h-3.5 w-3.5" aria-hidden />
           {t("BMSB risk")}
+        </span>
+      ) : null}
+      {job.over_dimension ? (
+        <span className={cn(chip, "bg-orange-100 text-orange-900")}>
+          <Ruler className="h-3.5 w-3.5" aria-hidden />
+          {t("Over-dimension")}
         </span>
       ) : null}
     </div>
